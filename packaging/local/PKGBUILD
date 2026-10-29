@@ -78,8 +78,8 @@ pkgver() {
 build() {
 	cd quickshell
 	# Clang's -mtune rejects x86-64-v3; -march alone targets the baseline.
-	local _cflags="-march=${_kestrel_march}"
-	local _ldflags=""
+	local _cflags="$CFLAGS -march=${_kestrel_march}"
+	local _ldflags="$LDFLAGS"
 	if [[ "$_kestrel_lto" == "thin" ]]; then
 		_cflags+=" -flto=thin"
 		_ldflags+=" -flto=thin -fuse-ld=mold"

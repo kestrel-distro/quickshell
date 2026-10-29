@@ -15,7 +15,13 @@ _kestrel_pgo=generate _kestrel_pgo_dir=/tmp/quickshell.profdata \
 
 Install the result and use the desktop normally for a while, so the profile
 reflects real use (opening panels, the bar, menus, and notifications).
-The raw profiles land in `_kestrel_pgo_dir`.
+The raw profiles land in `_kestrel_pgo_dir`. Merge them into the file Clang
+reads on the second pass:
+
+```
+llvm-profdata merge -o /tmp/quickshell.profdata/default.profdata \
+  /tmp/quickshell.profdata/*.profraw
+```
 
 ## 2. Optimized pass
 

@@ -339,7 +339,9 @@ void ProxyWindowBase::onExposed() {
 	this->onPolished();
 
 	if (!this->ranLints) {
-		qs::debug::lintItemTree(this->mContentItem);
+		if (qEnvironmentVariableIsSet("QS_ENABLE_LINTER")) {
+			qs::debug::lintItemTree(this->mContentItem);
+		}
 		this->ranLints = true;
 	}
 }

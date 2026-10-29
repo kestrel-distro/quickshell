@@ -18,6 +18,7 @@
 #include <qtextstream.h>
 
 #include "logcat.hpp"
+#include "qmlglobal.hpp"
 #include "scanenv.hpp"
 
 QS_LOGGING_CATEGORY(logQmlScanner, "quickshell.qmlscanner", QtWarningMsg);
@@ -26,7 +27,9 @@ bool QmlScanner::readAndHashFile(const QString& path, QByteArray& data) {
 	auto file = QFile(path);
 	if (!file.open(QFile::ReadOnly)) return false;
 	data = file.readAll();
-	this->fileHashes.insert(path, QCryptographicHash::hash(data, QCryptographicHash::Md5));
+	if (QuickshellSettings::instance()->watchFiles()) {
+		this->fileHashes.insert(path, QCryptographicHash::hash(data, QCryptographicHash::Md5));
+	}
 	return true;
 }
 

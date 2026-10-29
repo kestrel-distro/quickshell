@@ -15,6 +15,7 @@
 #include <qstring.h>
 #include <qtenvironmentvariables.h>
 #include <qtextstream.h>
+#include <qtimer.h>
 #include <unistd.h>
 
 #include "../core/common.hpp"
@@ -25,6 +26,7 @@
 #include "../core/qmlglobal.hpp"
 #include "../core/rootwrapper.hpp"
 #include "../ipc/ipc.hpp"
+#include "../kestrel/KestrelHint.hpp"
 #include "../kestrel/RenderHint.hpp"
 #include "build.hpp"
 #include "launch_p.hpp"
@@ -323,6 +325,8 @@ int launch(const LaunchArgs& args, char** argv) {
 	QGuiApplication::setQuitOnLastWindowClosed(false);
 
 	exitDaemon(0);
+
+	QTimer::singleShot(0, [] { KestrelHint::setProcess(1); });
 
 	auto code = QGuiApplication::exec();
 	delete app;

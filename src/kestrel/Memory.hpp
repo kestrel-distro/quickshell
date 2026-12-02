@@ -17,6 +17,7 @@
 #include <cstdio>
 #include <cstring>
 
+#include <dlfcn.h>
 #include <malloc.h>
 #include <sys/mman.h>
 
@@ -80,7 +81,21 @@ inline long reclaimSelf() { return adviseSelfAnon(MADV_PAGEOUT); }
 // Mark the caller's anonymous mappings as cheap to evict.
 inline int coldSelf() { return adviseSelfAnon(MADV_COLD) >= 0 ? 0 : -1; }
 
-// Return freed arena pages to the kernel.
-inline int trim() { return malloc_trim(0); }
+// Return freed arena pages to the kernel. Quickshell links jemalloc, where
+// glibc's malloc_trim does nothing: purge every arena through mallctl when it
+// resolves, then trim the glibc heap as well for builds without jemalloc.
+inline int trim() {
+	int did = 0;
+
+	if (auto* sym = dlsym(RTLD_DEFAULT, "mallctl"); sym != nullptr) {
+		auto mallctlFn = reinterpret_cast<int (*)(const char*, void*, size_t*, void*, size_t)>(sym);
+		mallctlFn("thread.tcache.flush", nullptr, nullptr, nullptr, 0);
+		// MALLCTL_ARENAS_ALL: every arena, not just arena 0.
+		if (mallctlFn("arena.4096.purge", nullptr, nullptr, nullptr, 0) == 0) did = 1;
+	}
+
+	if (malloc_trim(0) != 0) did = 1;
+	return did;
+}
 
 } // namespace KestrelMemory

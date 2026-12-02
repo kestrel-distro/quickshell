@@ -14,6 +14,9 @@
 #include "../core/logging.hpp"
 #include "../core/paths.hpp"
 #include "../kestrel/KestrelHint.hpp"
+
+#include <chrono>
+#include <thread>
 #include "build.hpp"
 #include "launch_p.hpp"
 
@@ -122,6 +125,17 @@ int main(int argc, char** argv) {
 
 	// Tell scx_kestrel this is the shell (hint 1). A no-op on a stock kernel.
 	KestrelHint::setProcess(1);
+
+	// Library threads created after startup (Wayland event loop, PipeWire, the
+	// Qt render thread) do not inherit a per-task hint, so re-apply it on a
+	// slow cadence: the dependency threads then land in the desktop class with
+	// the shell's own.
+	std::thread([] {
+		while (true) {
+			std::this_thread::sleep_for(std::chrono::seconds(30));
+			KestrelHint::setProcess(1);
+		}
+	}).detach();
 
 #if CRASH_HANDLER
 	qsCheckCrash(argc, argv);

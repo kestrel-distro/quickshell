@@ -183,6 +183,15 @@ public:
 
 	/// Returns the string value of an environment variable or null if it is not set.
 	Q_INVOKABLE QVariant env(const QString& variable);
+	/// Kestrel: page this process' cold anonymous heap out to zram.
+	///
+	/// Call it when the shell has been idle: the pages come back on the next
+	/// touch (a minor fault), so nothing is dropped and no feature is lost.
+	/// Returns the number of bytes handed to the kernel, or -1.
+	Q_INVOKABLE static qint64 reclaimMemory();
+
+	/// Kestrel: return freed arena pages to the kernel.
+	Q_INVOKABLE static bool trimMemory();
 
 	// MUST be before execDetached(ctx) or the other will be called with a default constructed obj.
 	QSDOC_HIDE Q_INVOKABLE static void execDetached(QList<QString> command);

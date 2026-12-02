@@ -32,6 +32,8 @@
 #include "paths.hpp"
 #include "qmlscreen.hpp"
 #include "rootwrapper.hpp"
+
+#include "../kestrel/Memory.hpp"
 #include "scanenv.hpp"
 
 QuickshellSettings::QuickshellSettings() {
@@ -369,3 +371,7 @@ QuickshellGlobal* QuickshellGlobal::create(QQmlEngine* engine, QJSEngine* /*unus
 
 	return qsg;
 }
+
+qint64 QuickshellGlobal::reclaimMemory() { return static_cast<qint64>(KestrelMemory::reclaimSelf()); }
+
+bool QuickshellGlobal::trimMemory() { return KestrelMemory::trim() != 0; }

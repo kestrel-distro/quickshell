@@ -27,6 +27,13 @@ inline constexpr uint64_t FLAG = 1ULL << 40; // SCHED_FLAG_KESTREL_HINT
 inline constexpr uint64_t KEEP_POLICY = 0x08ULL;
 inline constexpr uint64_t KEEP_PARAMS = 0x10ULL;
 
+	inline constexpr uint32_t LATENCY	= 1; // class 1, urgency 0 (legacy hint 1)
+	inline constexpr uint32_t RENDER	 = (1u) | (7u << 3);
+	inline constexpr uint32_t BACKGROUND = 3u | 512u; // class 3 + reclaim-eligible
+	inline constexpr uint32_t pack(uint32_t cls, uint32_t urg, bool reclaim) {
+		return (cls & 7u) | ((urg & 7u) << 3) | (reclaim ? 512u : 0u);
+	}
+
 struct SchedAttrExt {
 	uint32_t size;
 	uint32_t sched_policy;
